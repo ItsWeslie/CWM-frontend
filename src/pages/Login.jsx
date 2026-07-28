@@ -1,11 +1,10 @@
-import React, { useContext, useRef, useState } from "react";
+import React, { useContext, useRef, useState, useEffect } from "react";
 import { Church, ShieldCheck, User, Lock, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { AuthContext } from "@/context/AuthProvider";
-import { Loader2 } from "lucide-react";
-import axios from "axios";
+import { Loader2 } from "lucide-react"; 
 import api from "@/api/axiosConfig";
 
 export default function Login() {
@@ -14,7 +13,19 @@ export default function Login() {
   const passwordRef = useRef();
   const [loading, setLoading] = useState(false);
 
-  const { setIsAuthenticated, setUser } = useContext(AuthContext);
+  const { isAuthenticated, user, setIsAuthenticated, setUser } = useContext(AuthContext);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      if (user?.role === "ADMIN") {
+        navigate("/admin/overview");
+      } else if (user?.role === "MEMBER") {
+        navigate("/member");
+      } else {   
+        navigate("/");
+      }
+    }
+  }, [isAuthenticated, user, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -41,7 +52,7 @@ export default function Login() {
 
       const { username, role, message, loggedIn } = await response.data;
 
-      localStorage.setItem("isLoggedIn", loggedIn);
+      localStorage.setItem("loggedIn", true);
       localStorage.setItem("user", JSON.stringify({ username, role }));
 
       setIsAuthenticated(loggedIn);
@@ -51,11 +62,6 @@ export default function Login() {
 
       usernameRef.current.value = "";
       passwordRef.current.value = "";
-
-      setTimeout(() => {
-        setLoading(true);
-        setTimeout(() => navigate("/"), 2000);
-      }, 2000);
 
     } catch (error) {
       if (error.response) {

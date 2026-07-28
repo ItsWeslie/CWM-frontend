@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Menu, X, Cross, Church } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { AuthContext } from "@/context/AuthProvider";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isAuthenticated, user } = useContext(AuthContext);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -54,11 +56,19 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center">
-            <Link to="/login">
-              <Button className="bg-blue-900 hover:bg-blue-800 text-white rounded-full px-6 shadow-md hover:shadow-lg transition-all duration-300">
-                Login
-              </Button>
-            </Link>
+            {!isAuthenticated ? (
+              <Link to="/login">
+                <Button className="bg-blue-900 hover:bg-blue-800 text-white rounded-full px-6 shadow-md hover:shadow-lg transition-all duration-300">
+                  Login
+                </Button>
+              </Link>
+            ) : (
+              <Link to={user?.role === "ADMIN" ? "/admin/overview" : "/member"}>
+                <Button className="bg-blue-900 hover:bg-blue-800 text-white rounded-full px-6 shadow-md hover:shadow-lg transition-all duration-300">
+                  Dashboard
+                </Button>
+              </Link>
+            )}
           </div>
 
           <div className="md:hidden flex items-center">
@@ -88,13 +98,23 @@ export default function Navbar() {
               {link.name}
             </a>
           ))}
-          <Link
-            to="/login"
-            className="px-4 py-3 text-base font-medium text-slate-700 hover:text-blue-900 hover:bg-slate-50 rounded-lg transition-colors"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            Login
-          </Link>
+          {!isAuthenticated ? (
+            <Link
+              to="/login"
+              className="px-4 py-3 text-base font-medium text-slate-700 hover:text-blue-900 hover:bg-slate-50 rounded-lg transition-colors"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Login
+            </Link>
+          ) : (
+            <Link
+              to={user?.role === "ADMIN" ? "/admin/overview" : "/member"}
+              className="px-4 py-3 text-base font-medium text-slate-700 hover:text-blue-900 hover:bg-slate-50 rounded-lg transition-colors"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Dashboard
+            </Link>
+          )}
         </div>
       )}
     </nav>
